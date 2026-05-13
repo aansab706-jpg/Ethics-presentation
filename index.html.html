@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ethics of Online Behaviour – Classroom Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-pink: #ff2d78;
+    --neon-yellow: #ffe600;
+    --neon-green: #39ff14;
+    --neon-purple: #bf5fff;
+    --dark-bg: #08050f;
+    --card-bg: rgba(255,255,255,0.05);
+    --glass: rgba(255,255,255,0.07);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#000; font-family:'Nunito',sans-serif; }
+
+  /* ===== SLIDE SYSTEM ===== */
+  .slide { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; opacity:0; pointer-events:none; transition:opacity .6s ease; overflow:hidden; }
+  .slide.active { opacity:1; pointer-events:all; }
+
+  /* ===== STAR BG ===== */
+  #stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .star { position:absolute; border-radius:50%; background:#fff; animation:twinkle var(--d,3s) ease-in-out infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.4)} }
+
+  /* ===== GRID OVERLAY ===== */
+  .grid-bg { position:absolute; inset:0; background-image: linear-gradient(rgba(0,245,255,.04) 1px,transparent 1px), linear-gradient(90deg,rgba(0,245,255,.04) 1px,transparent 1px); background-size:60px 60px; z-index:0; }
+
+  /* ===== GLOW UTILITIES ===== */
+  .glow-cyan { text-shadow:0 0 10px var(--neon-cyan),0 0 30px var(--neon-cyan),0 0 60px var(--neon-cyan); }
+  .glow-pink { text-shadow:0 0 10px var(--neon-pink),0 0 30px var(--neon-pink),0 0 60px var(--neon-pink); }
+  .glow-yellow { text-shadow:0 0 10px var(--neon-yellow),0 0 30px var(--neon-yellow); }
+  .glow-green { text-shadow:0 0 10px var(--neon-green),0 0 30px var(--neon-green); }
+  .glow-purple { text-shadow:0 0 10px var(--neon-purple),0 0 30px var(--neon-purple); }
+
+  .box-glow-cyan { box-shadow:0 0 20px rgba(0,245,255,.4),0 0 60px rgba(0,245,255,.2); }
+  .box-glow-pink { box-shadow:0 0 20px rgba(255,45,120,.4),0 0 60px rgba(255,45,120,.2); }
+  .box-glow-yellow { box-shadow:0 0 20px rgba(255,230,0,.4),0 0 60px rgba(255,230,0,.2); }
+  .box-glow-purple { box-shadow:0 0 20px rgba(191,95,255,.4),0 0 60px rgba(191,95,255,.2); }
+
+  /* ===== NAV ===== */
+  #nav { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; gap:12px; align-items:center; }
+  #nav button { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; padding:10px 22px; border-radius:50px; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; font-size:.9rem; backdrop-filter:blur(10px); transition:all .3s; }
+  #nav button:hover { background:rgba(0,245,255,.2); border-color:var(--neon-cyan); color:var(--neon-cyan); }
+  #slide-counter { color:rgba(255,255,255,.5); font-size:.85rem; font-family:'Space Mono',monospace; min-width:70px; text-align:center; }
+
+  /* ===== SLIDE INDICATORS ===== */
+  #dots { position:fixed; top:20px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:9999; }
+  .dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.2); transition:all .3s; cursor:pointer; }
+  .dot.active { background:var(--neon-cyan); box-shadow:0 0 8px var(--neon-cyan); transform:scale(1.4); }
+
+  /* ===== KEYBOARD HINT ===== */
+  #key-hint { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,.25); font-size:.75rem; font-family:'Space Mono',monospace; z-index:9998; }
+
+  /* ============================================
+     SLIDE 0 — ANIMATED INTRO VIDEO
+  ============================================ */
+  #slide-intro { background:var(--dark-bg); z-index:100; }
+  #intro-canvas { position:absolute; inset:0; z-index:1; }
+  .intro-overlay { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; }
+  .intro-subtitle { position:absolute; bottom:120px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.7); color:#fff; padding:10px 28px; border-radius:8px; font-size:1.1rem; font-weight:600; text-align:center; max-width:80%; transition:opacity .5s; backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.1); }
+  #intro-skip { position:absolute; top:24px; right:30px; z-index:10; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.3); color:#fff; padding:8px 20px; border-radius:50px; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; backdrop-filter:blur(10px); transition:all .3s; }
+  #intro-skip:hover { background:var(--neon-cyan); color:#000; }
+  #intro-progress-bar { position:absolute; bottom:0; left:0; height:3px; background:linear-gradient(90deg,var(--neon-cyan),var(--neon-pink)); transition:width .5s linear; z-index:10; }
+
+  /* ============================================
+     SLIDE 1 — HOOK / TITLE
+  ============================================ */
+  #slide-1 { background: radial-gradient(ellipse at 20% 50%,rgba(0,245,255,.15) 0%,transparent 60%), radial-gradient(ellipse at 80% 50%,rgba(255,45,120,.15) 0%,transparent 60%), #0a0015; }
+  .hook-question { font-family:'Orbitron',sans-serif; font-size:clamp(1.4rem,4vw,2.8rem); color:#fff; text-align:center; line-height:1.3; max-width:800px; z-index:2; position:relative; }
+  .hook-tag { display:inline-block; background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hook-subtitle { color:rgba(255,255,255,.6); font-size:1.1rem; margin-top:16px; text-align:center; z-index:2; position:relative; }
+  .floating-icons { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  .fi { position:absolute; font-size:2rem; animation:floatUp var(--ft,8s) ease-in-out infinite; opacity:.35; }
+  @keyframes floatUp { 0%{transform:translateY(100vh) rotate(0deg);opacity:0} 10%{opacity:.4} 90%{opacity:.2} 100%{transform:translateY(-10vh) rotate(360deg);opacity:0} }
+  .title-badge { background:linear-gradient(135deg,rgba(0,245,255,.15),rgba(255,45,120,.15)); border:1px solid rgba(0,245,255,.3); padding:8px 24px; border-radius:50px; color:var(--neon-cyan); font-size:.85rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; z-index:2; position:relative; }
+  .pulse-ring { position:absolute; width:400px; height:400px; border-radius:50%; border:1px solid rgba(0,245,255,.1); animation:pulse-ring 3s ease-out infinite; }
+  .pulse-ring:nth-child(2) { animation-delay:1s; width:600px; height:600px; }
+  .pulse-ring:nth-child(3) { animation-delay:2s; width:800px; height:800px; }
+  @keyframes pulse-ring { 0%{opacity:.5;transform:scale(.8)} 100%{opacity:0;transform:scale(1.2)} }
+
+  /* ============================================
+     SLIDE 2 — AGENDA
+  ============================================ */
+  #slide-2 { background: radial-gradient(ellipse at top,rgba(191,95,255,.2),transparent 60%), #070010; }
+  .agenda-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:780px; width:90%; z-index:2; position:relative; }
+  .agenda-item { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:16px 20px; display:flex; align-items:center; gap:14px; transition:all .3s; animation:slideInUp .6s ease forwards; opacity:0; }
+  .agenda-item:hover { border-color:var(--neon-cyan); background:rgba(0,245,255,.05); transform:translateY(-2px); }
+  @keyframes slideInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .agenda-num { font-family:'Orbitron',sans-serif; font-size:1.4rem; color:var(--neon-cyan); min-width:36px; }
+  .agenda-text { color:#fff; font-size:.95rem; font-weight:700; }
+
+  /* ============================================
+     SLIDE 3 — RESPECTFUL COMMUNICATION
+  ============================================ */
+  #slide-3 { background: radial-gradient(ellipse at 30% 30%,rgba(0,245,255,.12),transparent 60%), #050a12; }
+  .split-slide { display:flex; gap:40px; align-items:center; max-width:900px; width:90%; z-index:2; position:relative; }
+  .split-visual { flex:1; display:flex; flex-direction:column; gap:14px; align-items:center; }
+  .split-content { flex:1.2; }
+  .chat-bubble { border-radius:16px; padding:14px 18px; font-size:.9rem; font-weight:700; max-width:240px; animation:bubblePop .5s cubic-bezier(.34,1.56,.64,1) forwards; opacity:0; }
+  .chat-good { background:linear-gradient(135deg,rgba(57,255,20,.2),rgba(57,255,20,.08)); border:1px solid rgba(57,255,20,.4); color:#fff; align-self:flex-start; }
+  .chat-bad { background:linear-gradient(135deg,rgba(255,45,120,.2),rgba(255,45,120,.08)); border:1px solid rgba(255,45,120,.4); color:#fff; align-self:flex-end; }
+  @keyframes bubblePop { from{opacity:0;transform:scale(.7)} to{opacity:1;transform:scale(1)} }
+  .vs-label { font-family:'Orbitron',sans-serif; font-size:.75rem; letter-spacing:3px; padding:6px 16px; border-radius:50px; border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.5); }
+  .bullet-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .bullet-list li { display:flex; align-items:center; gap:12px; color:#fff; font-size:.95rem; font-weight:600; }
+  .bullet-icon { font-size:1.3rem; }
+  .section-title { font-family:'Orbitron',sans-serif; font-size:clamp(1.2rem,3vw,1.9rem); color:#fff; margin-bottom:8px; line-height:1.2; }
+  .section-sub { color:rgba(255,255,255,.5); font-size:.9rem; margin-bottom:22px; }
+
+  /* ============================================
+     SLIDE 4 — CYBERBULLYING
+  ============================================ */
+  #slide-4 { background: radial-gradient(ellipse at 70% 30%,rgba(255,45,120,.15),transparent 60%), #0f0008; }
+  .stat-cards { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; z-index:2; position:relative; max-width:880px; }
+  .stat-card { background:rgba(255,255,255,.05); border:1px solid rgba(255,45,120,.3); border-radius:18px; padding:24px 20px; text-align:center; min-width:180px; flex:1; animation:cardFloat 3s ease-in-out infinite; }
+  .stat-card:nth-child(2) { animation-delay:1s; }
+  .stat-card:nth-child(3) { animation-delay:2s; }
+  @keyframes cardFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .stat-number { font-family:'Orbitron',sans-serif; font-size:2.2rem; color:var(--neon-pink); display:block; }
+  .stat-label { color:rgba(255,255,255,.7); font-size:.85rem; margin-top:6px; }
+  .interactive-q { background:rgba(255,230,0,.08); border:1px solid rgba(255,230,0,.3); border-radius:14px; padding:18px 24px; margin-top:22px; text-align:center; z-index:2; position:relative; max-width:680px; width:90%; }
+  .interactive-q p { color:var(--neon-yellow); font-size:1rem; font-weight:700; }
+  .poll-options { display:flex; gap:12px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+  .poll-btn { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); color:#fff; padding:8px 22px; border-radius:50px; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; font-size:.9rem; transition:all .3s; }
+  .poll-btn:hover,.poll-btn.selected { background:var(--neon-yellow); color:#000; border-color:var(--neon-yellow); }
+
+  /* ============================================
+     SLIDE 5 — PRIVACY
+  ============================================ */
+  #slide-5 { background: radial-gradient(ellipse at 20% 70%,rgba(0,245,255,.12),transparent 60%), #030d1a; }
+  .lock-anim { font-size:5rem; animation:lockPulse 2s ease-in-out infinite; z-index:2; position:relative; margin-bottom:10px; }
+  @keyframes lockPulse { 0%,100%{transform:scale(1);filter:drop-shadow(0 0 8px rgba(0,245,255,.5))} 50%{transform:scale(1.1);filter:drop-shadow(0 0 20px rgba(0,245,255,.9))} }
+  .privacy-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:750px; width:90%; z-index:2; position:relative; }
+  .priv-card { background:rgba(255,255,255,.05); border:1px solid rgba(0,245,255,.2); border-radius:14px; padding:18px; text-align:center; transition:all .3s; }
+  .priv-card:hover { border-color:var(--neon-cyan); background:rgba(0,245,255,.08); transform:scale(1.04); }
+  .priv-icon { font-size:2rem; display:block; margin-bottom:8px; }
+  .priv-text { color:#fff; font-size:.85rem; font-weight:700; }
+
+  /* ============================================
+     SLIDE 6 — FAKE NEWS
+  ============================================ */
+  #slide-6 { background: radial-gradient(ellipse at 80% 20%,rgba(255,165,0,.15),transparent 60%), #0f0a00; }
+  .news-split { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:800px; width:90%; z-index:2; position:relative; }
+  .news-card { border-radius:16px; padding:22px; }
+  .news-fake { background:rgba(255,45,120,.08); border:2px solid rgba(255,45,120,.4); }
+  .news-real { background:rgba(57,255,20,.08); border:2px solid rgba(57,255,20,.4); }
+  .news-badge { display:inline-block; padding:4px 14px; border-radius:50px; font-size:.8rem; font-weight:900; letter-spacing:1px; margin-bottom:12px; }
+  .badge-fake { background:var(--neon-pink); color:#fff; }
+  .badge-real { background:var(--neon-green); color:#000; }
+  .news-points { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .news-points li { color:rgba(255,255,255,.8); font-size:.88rem; padding-left:18px; position:relative; }
+  .news-points li::before { content:'→'; position:absolute; left:0; color:rgba(255,255,255,.4); }
+  .quiz-box { background:rgba(255,165,0,.08); border:1px solid rgba(255,165,0,.3); border-radius:14px; padding:18px 24px; margin-top:18px; max-width:800px; width:90%; z-index:2; position:relative; text-align:center; }
+  .quiz-box p { color:#ffa500; font-weight:700; font-size:.95rem; margin-bottom:12px; }
+
+  /* ============================================
+     SLIDE 7 — DIGITAL FOOTPRINT
+  ============================================ */
+  #slide-7 { background: radial-gradient(ellipse at 50% 50%,rgba(191,95,255,.15),transparent 60%), #0a0014; }
+  #footprint-canvas { position:absolute; inset:0; z-index:1; pointer-events:none; }
+  .footprint-content { z-index:2; position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:20px; max-width:700px; }
+  .timeline-steps { display:flex; gap:0; align-items:center; flex-wrap:nowrap; overflow-x:auto; padding:10px 0; width:90%; max-width:760px; z-index:2; position:relative; }
+  .tstep { background:rgba(255,255,255,.05); border:1px solid rgba(191,95,255,.3); border-radius:12px; padding:14px 16px; text-align:center; flex:1; min-width:110px; }
+  .tstep-icon { font-size:1.8rem; display:block; margin-bottom:6px; }
+  .tstep-label { color:rgba(255,255,255,.8); font-size:.78rem; font-weight:700; }
+  .tstep-arrow { color:rgba(191,95,255,.5); font-size:1.4rem; padding:0 4px; flex-shrink:0; }
+
+  /* ============================================
+     SLIDE 8 — RESPONSIBLE SOCIAL MEDIA
+  ============================================ */
+  #slide-8 { background: radial-gradient(ellipse at 30% 60%,rgba(57,255,20,.1),transparent 60%), radial-gradient(ellipse at 70% 40%,rgba(0,245,255,.1),transparent 60%), #050f05; }
+  .do-dont { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:800px; width:90%; z-index:2; position:relative; }
+  .do-col,.dont-col { border-radius:18px; padding:22px; }
+  .do-col { background:rgba(57,255,20,.07); border:1.5px solid rgba(57,255,20,.3); }
+  .dont-col { background:rgba(255,45,120,.07); border:1.5px solid rgba(255,45,120,.3); }
+  .col-header { font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .col-header.do { color:var(--neon-green); }
+  .col-header.dont { color:var(--neon-pink); }
+  .dd-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .dd-list li { color:rgba(255,255,255,.85); font-size:.88rem; font-weight:600; display:flex; align-items:flex-start; gap:10px; line-height:1.4; }
+  .dd-icon { font-size:1rem; flex-shrink:0; margin-top:1px; }
+
+  /* ============================================
+     SLIDE 9 — ONLINE SAFETY
+  ============================================ */
+  #slide-9 { background: radial-gradient(ellipse at 50% 20%,rgba(255,230,0,.1),transparent 60%), #0f0c00; }
+  .shield-row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; max-width:860px; width:90%; z-index:2; position:relative; }
+  .shield-card { background:rgba(255,255,255,.05); border:1px solid rgba(255,230,0,.25); border-radius:16px; padding:20px 16px; text-align:center; flex:1; min-width:150px; max-width:180px; transition:all .3s; }
+  .shield-card:hover { border-color:var(--neon-yellow); background:rgba(255,230,0,.07); transform:translateY(-4px); box-shadow:0 8px 30px rgba(255,230,0,.15); }
+  .shield-card .s-icon { font-size:2.2rem; display:block; margin-bottom:10px; }
+  .shield-card .s-title { color:#fff; font-weight:800; font-size:.88rem; }
+  .alert-strip { background:rgba(255,45,120,.1); border:1px solid rgba(255,45,120,.3); border-radius:12px; padding:14px 22px; text-align:center; color:var(--neon-pink); font-weight:700; font-size:.9rem; max-width:680px; width:90%; z-index:2; position:relative; margin-top:16px; }
+
+  /* ============================================
+     SLIDE 10 — RESPECTING OPINIONS
+  ============================================ */
+  #slide-10 { background: radial-gradient(ellipse at 70% 70%,rgba(0,245,255,.1),transparent 60%), radial-gradient(ellipse at 30% 30%,rgba(255,45,120,.1),transparent 60%), #0a0a14; }
+  .opinion-scenario { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); border-radius:18px; padding:22px; max-width:720px; width:90%; z-index:2; position:relative; }
+  .scenario-box { display:flex; gap:16px; align-items:flex-start; margin-bottom:16px; }
+  .avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+  .av-a { background:rgba(0,245,255,.2); border:2px solid rgba(0,245,255,.4); }
+  .av-b { background:rgba(255,45,120,.2); border:2px solid rgba(255,45,120,.4); }
+  .speech { background:rgba(255,255,255,.05); border-radius:12px; padding:12px 16px; color:#fff; font-size:.88rem; font-weight:600; line-height:1.5; flex:1; }
+  .response-options { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .resp-opt { padding:8px 16px; border-radius:50px; cursor:pointer; font-family:'Nunito',sans-serif; font-size:.82rem; font-weight:700; border:1px solid; transition:all .3s; }
+  .resp-opt.bad { border-color:rgba(255,45,120,.4); color:var(--neon-pink); background:rgba(255,45,120,.08); }
+  .resp-opt.good { border-color:rgba(57,255,20,.4); color:var(--neon-green); background:rgba(57,255,20,.08); }
+  .resp-opt:hover { transform:scale(1.05); }
+  .resp-opt.selected-bad { background:var(--neon-pink); color:#fff; }
+  .resp-opt.selected-good { background:var(--neon-green); color:#000; }
+  #resp-feedback { margin-top:14px; text-align:center; font-size:.9rem; font-weight:700; min-height:24px; transition:all .3s; }
+
+  /* ============================================
+     SLIDE 11 — MINI QUIZ
+  ============================================ */
+  #slide-11 { background: radial-gradient(ellipse at 50% 50%,rgba(191,95,255,.2),transparent 60%), #090010; }
+  .quiz-container { max-width:720px; width:90%; z-index:2; position:relative; }
+  .quiz-header { font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--neon-purple); margin-bottom:6px; letter-spacing:2px; }
+  .quiz-question { color:#fff; font-size:1.1rem; font-weight:800; margin-bottom:18px; line-height:1.4; }
+  .quiz-choices { display:flex; flex-direction:column; gap:10px; }
+  .quiz-choice { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); border-radius:12px; padding:14px 20px; color:#fff; font-size:.9rem; font-weight:600; cursor:pointer; transition:all .3s; display:flex; align-items:center; gap:12px; }
+  .quiz-choice:hover { border-color:var(--neon-purple); background:rgba(191,95,255,.08); }
+  .quiz-choice.correct { border-color:var(--neon-green); background:rgba(57,255,20,.12); color:var(--neon-green); }
+  .quiz-choice.wrong { border-color:var(--neon-pink); background:rgba(255,45,120,.12); color:var(--neon-pink); }
+  .quiz-choice-letter { font-family:'Orbitron',sans-serif; font-size:.8rem; color:rgba(255,255,255,.4); width:24px; }
+  #quiz-feedback { margin-top:16px; font-size:.95rem; font-weight:700; min-height:28px; text-align:center; }
+  .quiz-progress { display:flex; gap:8px; justify-content:center; margin-bottom:18px; }
+  .qp-dot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.2); transition:all .3s; }
+  .qp-dot.done { background:var(--neon-purple); box-shadow:0 0 8px var(--neon-purple); }
+  .qp-dot.current { background:var(--neon-cyan); box-shadow:0 0 8px var(--neon-cyan); transform:scale(1.3); }
+  #next-q-btn { display:none; margin-top:16px; padding:10px 28px; background:linear-gradient(135deg,var(--neon-cyan),var(--neon-purple)); border:none; color:#fff; font-family:'Orbitron',sans-serif; font-size:.85rem; border-radius:50px; cursor:pointer; font-weight:700; }
+
+  /* ============================================
+     SLIDE 12 — DIGITAL CITIZEN PLEDGE
+  ============================================ */
+  #slide-12 { background: radial-gradient(ellipse at 50% 30%,rgba(57,255,20,.12),transparent 60%), radial-gradient(ellipse at 50% 80%,rgba(0,245,255,.12),transparent 60%), #040f08; }
+  .pledge-card { background:rgba(255,255,255,.04); border:1px solid rgba(57,255,20,.25); border-radius:24px; padding:32px; max-width:700px; width:90%; z-index:2; position:relative; text-align:center; }
+  .pledge-title { font-family:'Orbitron',sans-serif; font-size:1.4rem; color:var(--neon-green); margin-bottom:6px; }
+  .pledge-sub { color:rgba(255,255,255,.5); font-size:.85rem; margin-bottom:24px; }
+  .pledge-items { display:flex; flex-direction:column; gap:12px; text-align:left; }
+  .pledge-item { display:flex; align-items:center; gap:14px; }
+  .pledge-check { width:26px; height:26px; border-radius:6px; border:2px solid rgba(57,255,20,.4); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .3s; flex-shrink:0; }
+  .pledge-check.checked { background:var(--neon-green); border-color:var(--neon-green); }
+  .pledge-text { color:#fff; font-size:.92rem; font-weight:600; }
+  #pledge-result { margin-top:20px; font-weight:700; font-size:1rem; color:var(--neon-green); min-height:28px; text-align:center; transition:all .3s; }
+
+  /* ============================================
+     SLIDE 13 — CONCLUSION
+  ============================================ */
+  #slide-13 { background: radial-gradient(ellipse at 50% 50%,rgba(0,245,255,.1),rgba(191,95,255,.1),transparent 70%), #07000f; }
+  .conclusion-center { z-index:2; position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px; max-width:800px; }
+  .conclusion-icon { font-size:4rem; animation:spinPulse 4s ease-in-out infinite; }
+  @keyframes spinPulse { 0%,100%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 12px rgba(0,245,255,.6))} 50%{transform:scale(1.15) rotate(10deg);filter:drop-shadow(0 0 24px rgba(191,95,255,.8))} }
+  .conclusion-msg { font-family:'Orbitron',sans-serif; font-size:clamp(1.2rem,3vw,2rem); color:#fff; line-height:1.3; }
+  .tag-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .tag { padding:8px 20px; border-radius:50px; font-size:.85rem; font-weight:700; border:1px solid; }
+  .tag-c { border-color:var(--neon-cyan); color:var(--neon-cyan); background:rgba(0,245,255,.08); }
+  .tag-p { border-color:var(--neon-purple); color:var(--neon-purple); background:rgba(191,95,255,.08); }
+  .tag-g { border-color:var(--neon-green); color:var(--neon-green); background:rgba(57,255,20,.08); }
+  .tag-y { border-color:var(--neon-yellow); color:var(--neon-yellow); background:rgba(255,230,0,.08); }
+
+  /* ============================================
+     SLIDE 14 — REFERENCES
+  ============================================ */
+  #slide-14 { background: radial-gradient(ellipse at top,rgba(0,245,255,.06),transparent 60%), #050509; }
+  .ref-container { max-width:780px; width:90%; z-index:2; position:relative; }
+  .ref-title { font-family:'Orbitron',sans-serif; font-size:1.5rem; color:var(--neon-cyan); margin-bottom:4px; }
+  .ref-sub { color:rgba(255,255,255,.4); font-size:.8rem; margin-bottom:24px; font-family:'Space Mono',monospace; }
+  .ref-list { display:flex; flex-direction:column; gap:12px; }
+  .ref-item { background:rgba(255,255,255,.04); border-left:3px solid var(--neon-cyan); border-radius:0 10px 10px 0; padding:12px 18px; }
+  .ref-item .ref-num { font-family:'Space Mono',monospace; font-size:.75rem; color:var(--neon-cyan); margin-bottom:4px; }
+  .ref-item .ref-text { color:rgba(255,255,255,.8); font-size:.85rem; line-height:1.5; }
+  .ref-item .ref-url { color:rgba(0,245,255,.5); font-size:.78rem; font-family:'Space Mono',monospace; margin-top:2px; }
+
+  /* ============================================
+     SPEAKER NOTES PANEL
+  ============================================ */
+  #notes-toggle { position:fixed; top:20px; right:20px; z-index:9999; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:#fff; padding:8px 18px; border-radius:50px; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; font-size:.82rem; backdrop-filter:blur(10px); transition:all .3s; }
+  #notes-toggle:hover { background:rgba(191,95,255,.3); border-color:var(--neon-purple); }
+  #notes-panel { position:fixed; right:0; top:0; bottom:0; width:340px; background:rgba(10,5,20,.95); backdrop-filter:blur(20px); border-left:1px solid rgba(191,95,255,.3); z-index:9998; transform:translateX(100%); transition:transform .4s cubic-bezier(.4,0,.2,1); padding:80px 24px 100px; overflow-y:auto; }
+  #notes-panel.open { transform:translateX(0); }
+  .notes-title { font-family:'Orbitron',sans-serif; font-size:.9rem; color:var(--neon-purple); margin-bottom:16px; letter-spacing:2px; }
+  #notes-text { color:rgba(255,255,255,.85); font-size:.88rem; line-height:1.7; }
+  #notes-text strong { color:var(--neon-cyan); }
+
+  /* ============================================
+     MISC ANIMATIONS
+  ============================================ */
+  .fade-in { animation:fadeIn .8s ease forwards; }
+  .slide-up { animation:slideUp .6s ease forwards; }
+  .bounce-in { animation:bounceIn .7s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes bounceIn { from{opacity:0;transform:scale(.3)} 60%{transform:scale(1.08)} to{opacity:1;transform:scale(1)} }
+
+  .slide-heading { font-family:'Orbitron',sans-serif; font-size:clamp(1rem,2.5vw,1.6rem); color:#fff; margin-bottom:4px; text-align:center; z-index:2; position:relative; }
+  .slide-heading-bar { width:60px; height:3px; border-radius:2px; margin:0 auto 24px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(0,245,255,.3); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- STARS -->
+<div id="stars"></div>
+
+<!-- SLIDE DOTS -->
+<div id="dots"></div>
+
+<!-- NOTES TOGGLE -->
+<button id="notes-toggle" onclick="toggleNotes()">📝 Speaker Notes</button>
+
+<!-- NOTES PANEL -->
+<div id="notes-panel">
+  <div class="notes-title">🎤 SPEAKER NOTES</div>
+  <div id="notes-text">Select a slide to see speaking notes.</div>
+</div>
+
+<!-- ===================== SLIDE 0: INTRO VIDEO ===================== -->
+<div class="slide active" id="slide-intro">
+  <canvas id="intro-canvas"></canvas>
+  <button id="intro-skip" onclick="skipIntro()">Skip Intro ⟶</button>
+  <div class="intro-subtitle" id="intro-subtitle"></div>
+  <div id="intro-progress-bar" style="width:0%"></div>
+</div>
+
+<!-- ===================== SLIDE 1: HOOK ===================== -->
+<div class="slide" id="slide-1">
+  <div class="grid-bg"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="floating-icons" id="fi-container"></div>
+  <div class="title-badge fade-in">🎓 Ethics of Online Behaviour</div>
+  <div class="hook-question fade-in" style="animation-delay:.2s">
+    <span class="hook-tag">"Would you say the same thing</span><br>
+    online that you say<br>in real life?"
+  </div>
+  <div class="hook-subtitle slide-up" style="animation-delay:.5s">💬 Think about it before we begin…</div>
+</div>
+
+<!-- ===================== SLIDE 2: AGENDA ===================== -->
+<div class="slide" id="slide-2">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in">📋 What We'll Cover Today</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-purple),var(--neon-cyan))"></div>
+  <div class="agenda-grid">
+    <div class="agenda-item" style="animation-delay:.1s"><span class="agenda-num">01</span><span class="agenda-text">Respectful Communication</span></div>
+    <div class="agenda-item" style="animation-delay:.2s"><span class="agenda-num">02</span><span class="agenda-text">Cyberbullying</span></div>
+    <div class="agenda-item" style="animation-delay:.3s"><span class="agenda-num">03</span><span class="agenda-text">Protecting Your Privacy</span></div>
+    <div class="agenda-item" style="animation-delay:.4s"><span class="agenda-num">04</span><span class="agenda-text">Fake News & Misinformation</span></div>
+    <div class="agenda-item" style="animation-delay:.5s"><span class="agenda-num">05</span><span class="agenda-text">Your Digital Footprint</span></div>
+    <div class="agenda-item" style="animation-delay:.6s"><span class="agenda-num">06</span><span class="agenda-text">Responsible Social Media</span></div>
+    <div class="agenda-item" style="animation-delay:.7s"><span class="agenda-num">07</span><span class="agenda-text">Online Safety</span></div>
+    <div class="agenda-item" style="animation-delay:.8s"><span class="agenda-num">08</span><span class="agenda-text">Becoming a Digital Citizen</span></div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 3: RESPECTFUL COMM ===================== -->
+<div class="slide" id="slide-3">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in glow-cyan">💬 Respectful Communication Online</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-cyan),var(--neon-green))"></div>
+  <div class="split-slide">
+    <div class="split-visual">
+      <div class="chat-bubble chat-good" style="animation-delay:.2s">
+        👍 "I disagree, but I understand your point!"
+      </div>
+      <div class="vs-label">VS</div>
+      <div class="chat-bubble chat-bad" style="animation-delay:.5s">
+        💢 "You're so stupid! You don't know anything!"
+      </div>
+    </div>
+    <div class="split-content">
+      <ul class="bullet-list">
+        <li><span class="bullet-icon">🤝</span><span>Think before you type</span></li>
+        <li><span class="bullet-icon">🌍</span><span>Real people have real feelings online too</span></li>
+        <li><span class="bullet-icon">🚫</span><span>No hate speech or offensive language</span></li>
+        <li><span class="bullet-icon">❤️</span><span>Be kind — always</span></li>
+        <li><span class="bullet-icon">💡</span><span>Disagree respectfully</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 4: CYBERBULLYING ===================== -->
+<div class="slide" id="slide-4">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in glow-pink">🚨 Cyberbullying — It's Real</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple))"></div>
+  <div class="stat-cards">
+    <div class="stat-card box-glow-pink fade-in" style="animation-delay:.1s">
+      <span class="stat-number">37%</span>
+      <div class="stat-label">of young people experience cyberbullying</div>
+    </div>
+    <div class="stat-card box-glow-pink fade-in" style="animation-delay:.2s">
+      <span class="stat-number">1 in 5</span>
+      <div class="stat-label">students have been bullied online</div>
+    </div>
+    <div class="stat-card box-glow-pink fade-in" style="animation-delay:.3s">
+      <span class="stat-number">64%</span>
+      <div class="stat-label">say it badly affects their ability to learn</div>
+    </div>
+  </div>
+  <div class="interactive-q slide-up" style="animation-delay:.5s">
+    <p>🙋 Have you ever seen cyberbullying online?</p>
+    <div class="poll-options">
+      <button class="poll-btn" onclick="selectPoll(this,'cb')">Yes, I've seen it</button>
+      <button class="poll-btn" onclick="selectPoll(this,'cb')">It happened to me</button>
+      <button class="poll-btn" onclick="selectPoll(this,'cb')">No, never</button>
+      <button class="poll-btn" onclick="selectPoll(this,'cb')">I'm not sure</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 5: PRIVACY ===================== -->
+<div class="slide" id="slide-5">
+  <div class="grid-bg"></div>
+  <div class="lock-anim">🔐</div>
+  <div class="slide-heading fade-in glow-cyan" style="margin-bottom:8px">Protecting Your Privacy</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-cyan),var(--neon-yellow))"></div>
+  <div class="privacy-grid">
+    <div class="priv-card bounce-in" style="animation-delay:.1s">
+      <span class="priv-icon">📍</span>
+      <div class="priv-text">Never share your location</div>
+    </div>
+    <div class="priv-card bounce-in" style="animation-delay:.2s">
+      <span class="priv-icon">📵</span>
+      <div class="priv-text">Keep phone number private</div>
+    </div>
+    <div class="priv-card bounce-in" style="animation-delay:.3s">
+      <span class="priv-icon">🔑</span>
+      <div class="priv-text">Use strong passwords</div>
+    </div>
+    <div class="priv-card bounce-in" style="animation-delay:.4s">
+      <span class="priv-icon">👤</span>
+      <div class="priv-text">Don't talk to strangers</div>
+    </div>
+    <div class="priv-card bounce-in" style="animation-delay:.5s">
+      <span class="priv-icon">📷</span>
+      <div class="priv-text">Think before sharing photos</div>
+    </div>
+    <div class="priv-card bounce-in" style="animation-delay:.6s">
+      <span class="priv-icon">🏠</span>
+      <div class="priv-text">Don't share your address</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 6: FAKE NEWS ===================== -->
+<div class="slide" id="slide-6">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in glow-yellow">📰 Fake News & Misinformation</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,#ffa500,var(--neon-yellow))"></div>
+  <div class="news-split">
+    <div class="news-card news-fake slide-up" style="animation-delay:.1s">
+      <span class="news-badge badge-fake">❌ FAKE NEWS</span>
+      <ul class="news-points">
+        <li>No reliable source</li>
+        <li>Shocking headline, no facts</li>
+        <li>Designed to make you angry</li>
+        <li>Spreading fear or hate</li>
+        <li>Photos taken out of context</li>
+      </ul>
+    </div>
+    <div class="news-card news-real slide-up" style="animation-delay:.2s">
+      <span class="news-badge badge-real">✅ REAL NEWS</span>
+      <ul class="news-points">
+        <li>Trusted sources cited</li>
+        <li>Facts with evidence</li>
+        <li>Multiple outlets confirm</li>
+        <li>Fair and balanced tone</li>
+        <li>Author is named and known</li>
+      </ul>
+    </div>
+  </div>
+  <div class="quiz-box slide-up" style="animation-delay:.4s">
+    <p>🤔 What would you do if someone sent you fake news in a WhatsApp group?</p>
+    <div class="poll-options">
+      <button class="poll-btn" onclick="selectPoll(this,'fn')">Forward it to others</button>
+      <button class="poll-btn" onclick="selectPoll(this,'fn')">Check the facts first</button>
+      <button class="poll-btn" onclick="selectPoll(this,'fn')">Ignore it</button>
+      <button class="poll-btn" onclick="selectPoll(this,'fn')">Report it</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 7: DIGITAL FOOTPRINT ===================== -->
+<div class="slide" id="slide-7">
+  <canvas id="footprint-canvas"></canvas>
+  <div class="grid-bg" style="opacity:.4"></div>
+  <div class="footprint-content">
+    <div class="slide-heading fade-in glow-purple">👣 Your Digital Footprint</div>
+    <div style="color:rgba(255,255,255,.55);font-size:.9rem;text-align:center;z-index:2;position:relative">Everything you do online leaves a mark</div>
+    <div style="background:rgba(191,95,255,.1);border:1px solid rgba(191,95,255,.3);border-radius:14px;padding:18px 24px;max-width:600px;width:90%;text-align:center;z-index:2;position:relative">
+      <p style="color:#fff;font-size:1rem;font-weight:700">🌐 Once it's online — it never fully disappears!</p>
+    </div>
+  </div>
+  <div class="timeline-steps">
+    <div class="tstep slide-up" style="animation-delay:.1s"><span class="tstep-icon">📸</span><div class="tstep-label">Post a photo</div></div>
+    <div class="tstep-arrow">→</div>
+    <div class="tstep slide-up" style="animation-delay:.2s"><span class="tstep-icon">💾</span><div class="tstep-label">Saved forever</div></div>
+    <div class="tstep-arrow">→</div>
+    <div class="tstep slide-up" style="animation-delay:.3s"><span class="tstep-icon">🔍</span><div class="tstep-label">People search it</div></div>
+    <div class="tstep-arrow">→</div>
+    <div class="tstep slide-up" style="animation-delay:.4s"><span class="tstep-icon">🎓</span><div class="tstep-label">Future school sees it</div></div>
+    <div class="tstep-arrow">→</div>
+    <div class="tstep slide-up" style="animation-delay:.5s"><span class="tstep-icon">💼</span><div class="tstep-label">Future job sees it</div></div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 8: RESPONSIBLE SOCIAL MEDIA ===================== -->
+<div class="slide" id="slide-8">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in glow-green">📱 Responsible Social Media Use</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-green),var(--neon-cyan))"></div>
+  <div class="do-dont">
+    <div class="do-col slide-up" style="animation-delay:.1s">
+      <div class="col-header do">✅ DO</div>
+      <ul class="dd-list">
+        <li><span class="dd-icon">💬</span>Post kind comments</li>
+        <li><span class="dd-icon">🔒</span>Keep profiles private</li>
+        <li><span class="dd-icon">🧠</span>Think before you share</li>
+        <li><span class="dd-icon">🙌</span>Support friends positively</li>
+        <li><span class="dd-icon">⏰</span>Take social media breaks</li>
+      </ul>
+    </div>
+    <div class="dont-col slide-up" style="animation-delay:.2s">
+      <div class="col-header dont">❌ DON'T</div>
+      <ul class="dd-list">
+        <li><span class="dd-icon">🤬</span>Share hate or anger</li>
+        <li><span class="dd-icon">👁️</span>Stalk or spy on others</li>
+        <li><span class="dd-icon">📢</span>Spread rumours</li>
+        <li><span class="dd-icon">😤</span>Post when you're angry</li>
+        <li><span class="dd-icon">🙈</span>Share others' private info</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 9: ONLINE SAFETY ===================== -->
+<div class="slide" id="slide-9">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in glow-yellow">🛡️ Stay Safe Online</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-yellow),#ffa500)"></div>
+  <div class="shield-row">
+    <div class="shield-card bounce-in" style="animation-delay:.1s"><span class="s-icon">🔐</span><div class="s-title">Strong Passwords</div></div>
+    <div class="shield-card bounce-in" style="animation-delay:.15s"><span class="s-icon">🚫</span><div class="s-title">Avoid Strangers</div></div>
+    <div class="shield-card bounce-in" style="animation-delay:.2s"><span class="s-icon">📢</span><div class="s-title">Tell a Trusted Adult</div></div>
+    <div class="shield-card bounce-in" style="animation-delay:.25s"><span class="s-icon">🔔</span><div class="s-title">Report Bad Content</div></div>
+    <div class="shield-card bounce-in" style="animation-delay:.3s"><span class="s-icon">🌐</span><div class="s-title">Use Trusted Sites</div></div>
+  </div>
+  <div class="alert-strip slide-up" style="animation-delay:.5s">
+    ⚠️ If something feels wrong online — tell someone you trust immediately!
+  </div>
+</div>
+
+<!-- ===================== SLIDE 10: RESPECTING OPINIONS ===================== -->
+<div class="slide" id="slide-10">
+  <div class="grid-bg"></div>
+  <div class="slide-heading fade-in glow-cyan">🗣️ Respecting Different Opinions</div>
+  <div class="slide-heading-bar" style="background:linear-gradient(90deg,var(--neon-cyan),var(--neon-pink))"></div>
+  <div class="opinion-scenario slide-up" style="animation-delay:.2s">
+    <div class="scenario-box">
+      <div class="avatar av-a">😊</div>
+      <div class="speech">"I think we should have shorter school hours. Students need more free time."</div>
+    </div>
+    <div class="scenario-box" style="margin-bottom:0">
+      <div class="avatar av-b">😤</div>
+      <div class="speech">Someone disagrees with this online. How should they respond?</div>
+    </div>
+    <div class="response-options">
+      <button class="resp-opt bad" onclick="pickResp(this,'bad')">😡 "You're so wrong! What an idiot!"</button>
+      <button class="resp-opt bad" onclick="pickResp(this,'bad')">👎 "LOL nobody cares what you think"</button>
+      <button class="resp-opt good" onclick="pickResp(this,'good')">🤔 "Interesting idea! I see it differently though..."</button>
+      <button class="resp-opt good" onclick="pickResp(this,'good')">💬 "I understand your point, but here's mine..."</button>
+    </div>
+    <div id="resp-feedback"></div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 11: MINI QUIZ ===================== -->
+<div class="slide" id="slide-11">
+  <div class="grid-bg"></div>
+  <div class="quiz-container">
+    <div class="quiz-header fade-in">⚡ QUICK QUIZ</div>
+    <div class="quiz-progress" id="quiz-progress"></div>
+    <div class="quiz-question fade-in" id="quiz-q-text"></div>
+    <div class="quiz-choices" id="quiz-choices"></div>
+    <div id="quiz-feedback"></div>
+    <button id="next-q-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 12: PLEDGE ===================== -->
+<div class="slide" id="slide-12">
+  <div class="grid-bg"></div>
+  <div class="pledge-card bounce-in">
+    <div class="pledge-title">🌟 Digital Citizen Pledge</div>
+    <div class="pledge-sub">Check each promise you'll keep!</div>
+    <div class="pledge-items" id="pledge-items">
+      <div class="pledge-item"><div class="pledge-check" onclick="togglePledge(this)"></div><div class="pledge-text">I will think before I post or share anything online</div></div>
+      <div class="pledge-item"><div class="pledge-check" onclick="togglePledge(this)"></div><div class="pledge-text">I will treat others with kindness and respect online</div></div>
+      <div class="pledge-item"><div class="pledge-check" onclick="togglePledge(this)"></div><div class="pledge-text">I will protect my personal information carefully</div></div>
+      <div class="pledge-item"><div class="pledge-check" onclick="togglePledge(this)"></div><div class="pledge-text">I will stand up against cyberbullying</div></div>
+      <div class="pledge-item"><div class="pledge-check" onclick="togglePledge(this)"></div><div class="pledge-text">I will check facts before sharing news</div></div>
+    </div>
+    <div id="pledge-result"></div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 13: CONCLUSION ===================== -->
+<div class="slide" id="slide-13">
+  <div class="grid-bg"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="conclusion-center">
+    <div class="conclusion-icon">🌐</div>
+    <div class="title-badge">The Internet Is What We Make It</div>
+    <div class="conclusion-msg fade-in">
+      Be the <span class="glow-cyan">kind</span>, <span class="glow-green">smart</span>,<br>and <span class="glow-purple">responsible</span> voice<br>the internet needs.
+    </div>
+    <div class="tag-row slide-up" style="animation-delay:.3s">
+      <span class="tag tag-c">Be Kind</span>
+      <span class="tag tag-g">Stay Safe</span>
+      <span class="tag tag-p">Think First</span>
+      <span class="tag tag-y">Respect All</span>
+    </div>
+    <div style="color:rgba(255,255,255,.5);font-size:.9rem;text-align:center;margin-top:8px">
+      You are the future of the internet. Make it better. 🚀
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SLIDE 14: REFERENCES ===================== -->
+<div class="slide" id="slide-14">
+  <div class="grid-bg"></div>
+  <div class="ref-container">
+    <div class="ref-title fade-in">📚 References</div>
+    <div class="ref-sub">Sources used to create this presentation</div>
+    <div class="ref-list">
+      <div class="ref-item slide-up" style="animation-delay:.1s">
+        <div class="ref-num">[1]</div>
+        <div class="ref-text">UNESCO (2023). <em>Internet Universality and Online Ethics</em>. United Nations Educational, Scientific and Cultural Organization.</div>
+        <div class="ref-url">www.unesco.org/en/internet-universality</div>
+      </div>
+      <div class="ref-item slide-up" style="animation-delay:.2s">
+        <div class="ref-num">[2]</div>
+        <div class="ref-text">UNICEF (2022). <em>Cyberbullying: What is it and how to stop it?</em> United Nations Children's Fund.</div>
+        <div class="ref-url">www.unicef.org/end-violence/how-to-stop-cyberbullying</div>
+      </div>
+      <div class="ref-item slide-up" style="animation-delay:.3s">
+        <div class="ref-num">[3]</div>
+        <div class="ref-text">Common Sense Media (2023). <em>Digital Citizenship Curriculum and Resources</em>. Common Sense Media Inc.</div>
+        <div class="ref-url">www.commonsense.org/education/digital-citizenship</div>
+      </div>
+      <div class="ref-item slide-up" style="animation-delay:.4s">
+        <div class="ref-num">[4]</div>
+        <div class="ref-text">Pew Research Center (2022). <em>Teens and Online Behaviour</em>. Pew Research Center, Washington D.C.</div>
+        <div class="ref-url">www.pewresearch.org/internet/teens-social-media</div>
+      </div>
+      <div class="ref-item slide-up" style="animation-delay:.5s">
+        <div class="ref-num">[5]</div>
+        <div class="ref-text">Think Before You Type – Digital Wellbeing Guide (2023). Google Safety Center.</div>
+        <div class="ref-url">safety.google/resources/student-digital-wellness</div>
+      </div>
+      <div class="ref-item slide-up" style="animation-delay:.6s">
+        <div class="ref-num">[6]</div>
+        <div class="ref-text">Be Internet Awesome (2023). <em>Online Safety Curriculum for Students</em>. Google LLC.</div>
+        <div class="ref-url">beinternetawesome.withgoogle.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NAV ===================== -->
+<div id="nav">
+  <button onclick="prevSlide()">← Prev</button>
+  <span id="slide-counter">0 / 14</span>
+  <button onclick="nextSlide()">Next →</button>
+</div>
+<div id="key-hint">← → arrow keys to navigate</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const TOTAL = 15; // 0..14
+let currentSlide = 0;
+let introRunning = true;
+let introTimer = null;
+
+const speakerNotes = [
+  `<strong>Intro Video</strong><br><br>Welcome your class. Say: "Before we begin, let's watch a short animated story about how people behave online."<br><br>The animation will run for about 90 seconds. You can let it play or click 'Skip Intro' when ready.`,
+  `<strong>Slide 1 – Hook</strong><br><br>Start with energy! Say: "Okay everyone — here's a question for you. Would you say the same thing online that you'd say to someone's face?"<br><br>Pause for 5 seconds. Let them think.<br><br>Then say: "Today we're going to explore what it really means to behave ethically and responsibly on the internet."`,
+  `<strong>Slide 2 – Agenda</strong><br><br>Say: "Here's what we're covering today. Eight important topics that affect all of us every single day online."<br><br>Quickly read through the 8 topics. Keep it brief — maybe 20 seconds total.<br><br>Say: "We'll also do polls, a quiz, and a cool pledge at the end!"`,
+  `<strong>Slide 3 – Respectful Communication</strong><br><br>Say: "Look at these two messages. One is kind, one is hurtful."<br><br>Point to each chat bubble.<br><br>Say: "Words have power — even typed words. When we write something online, there's a real human on the other side reading it."<br><br>Key message: "Think before you type. Would you say this to someone's face? If not, don't type it."`,
+  `<strong>Slide 4 – Cyberbullying</strong><br><br>Say: "These are real numbers. Over a third of young people experience cyberbullying."<br><br>Point to the stats. Then say: "Now I want to ask you all something."<br><br>Run the poll. Wait for hands or let them vote mentally.<br><br>Say: "Cyberbullying is NOT just teasing. It causes real mental health damage — anxiety, depression, dropping out of school. It must stop."`,
+  `<strong>Slide 5 – Privacy</strong><br><br>Say: "Your personal information is like a key to your house. You wouldn't give it to a stranger, right?"<br><br>Point to each card:<br>- Location = danger, strangers can find you<br>- Phone number = people can harass you<br>- Passwords = your digital identity<br>- Photos = once shared, never truly deleted<br><br>Say: "Online privacy is not about being secretive. It's about being smart and safe."`,
+  `<strong>Slide 6 – Fake News</strong><br><br>Say: "Fake news is designed to trick you. It looks real. It sounds shocking. And before you know it — you've shared it."<br><br>Walk through FAKE vs REAL signs.<br><br>Ask the class question. Let them discuss for 30 seconds.<br><br>Say: "The golden rule — STOP, THINK, CHECK before you share."`,
+  `<strong>Slide 7 – Digital Footprint</strong><br><br>Say: "When you walk on sand, you leave footprints. The internet works the same way."<br><br>Walk through the timeline left to right.<br><br>Say: "That silly photo you posted at 13? A university might see it at 18. That angry comment? A future employer might find it."<br><br>Say: "Your digital footprint follows you for life. Make sure it says good things about you."`,
+  `<strong>Slide 8 – Responsible Social Media</strong><br><br>Say: "Social media is amazing — but only if we use it well."<br><br>Go through the DO and DON'T lists.<br><br>Highlight: "Never post when you're angry. Sleep on it. Read it again in the morning."<br><br>Say: "Social media should lift people up, not tear them down."`,
+  `<strong>Slide 9 – Online Safety</strong><br><br>Say: "Safety online is not different from safety in real life. You wouldn't walk up to a stranger and give them your address."<br><br>Point to each shield card.<br><br>Emphasize the red alert: "If something feels wrong — if someone online makes you uncomfortable — tell a trusted adult immediately. Don't be embarrassed. You did nothing wrong."`,
+  `<strong>Slide 10 – Respecting Opinions</strong><br><br>Say: "Here's a real scenario. Someone posts an opinion online. Another person disagrees."<br><br>Read the scenario out loud. Then ask: "Which response is the ethical one?"<br><br>Let them vote on the buttons. Reveal the answer.<br><br>Say: "Disagreeing is totally fine. It's HOW you disagree that matters. Attack the idea, never the person."`,
+  `<strong>Slide 11 – Mini Quiz</strong><br><br>Say: "Okay, quiz time! Let's see who was paying attention."<br><br>Read each question out loud. Let students answer by hand raise before clicking.<br><br>Keep the energy fun — celebrate correct answers, explain wrong ones kindly.<br><br>Say: "Great job everyone!"`,
+  `<strong>Slide 12 – Pledge</strong><br><br>Say: "Before we wrap up, I want us to make a promise together."<br><br>Read each pledge item out loud. Ask everyone to check them off mentally (or you click them on screen).<br><br>When all are checked: "This is the Digital Citizen Pledge. These aren't just words — they're habits."<br><br>Say: "Can we commit to these 5 things starting today?"`,
+  `<strong>Slide 13 – Conclusion</strong><br><br>Say: "The internet is the most powerful tool ever created. It connects billions of people. It can change the world."<br><br>Pause dramatically.<br><br>Say: "But the internet is only as good as the people who use it. That's us."<br><br>Point to yourself and the class: "We are the future of the internet. Let's make it kind, safe, and honest."<br><br>End with energy: "Thank you everyone — you've been an amazing audience!"`,
+  `<strong>Slide 14 – References</strong><br><br>Say: "Here are the sources I used to research this presentation."<br><br>Briefly mention 2–3 key sources.<br><br>Say: "All of these are free and available online. I'll share the presentation with you so you can explore further."<br><br>Then open for Q&A if time allows.`
+];
+
+// ============================================================
+// INTRO ANIMATION
+// ============================================================
+const introScenes = [
+  { text:"Every day, billions of people go online...", duration:3000 },
+  { text:"They chat, share, comment, and post...", duration:3000 },
+  { text:"But online, some people forget one thing...", duration:3000 },
+  { text:"There are REAL human beings on the other side.", duration:3500 },
+  { text:"Words hurt — even typed ones. 💔", duration:3000 },
+  { text:"Cyberbullying affects 1 in 3 young people...", duration:3000 },
+  { text:"Fake news spreads 6x faster than real news...", duration:3000 },
+  { text:"Your digital footprint lasts a lifetime.", duration:3000 },
+  { text:"But the internet can also be amazing! 🌟", duration:3000 },
+  { text:"Kind comments, shared knowledge, real connections...", duration:3000 },
+  { text:"It all starts with ONE choice: How will YOU behave online?", duration:4000 },
+  { text:"Welcome to: Ethics of Online Behaviour 🚀", duration:3000 },
+];
+
+let introSceneIdx = 0;
+let introElapsed = 0;
+const INTRO_TOTAL = introScenes.reduce((a,b)=>a+b.duration,0);
+
+function runIntro() {
+  if(!introRunning) return;
+  const canvas = document.getElementById('intro-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  // Particle system
+  const particles = [];
+  for(let i=0;i<120;i++) {
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      vx: (Math.random()-.5)*.5,
+      vy: (Math.random()-.5)*.5,
+      size: Math.random()*2+.5,
+      hue: Math.random()*360,
+      alpha: Math.random()*.7+.3
+    });
+  }
+
+  // Animated characters
+  const emojis = ['👤','📱','💬','💻','🌐','📸','😊','😡','❤️','🔐','📰','👁️'];
+  const floaters = emojis.map((e,i)=>({
+    emoji:e, x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+    vx:(Math.random()-.5)*1.2, vy:(Math.random()-.5)*1.2,
+    size:24+Math.random()*20, alpha:.15+Math.random()*.25,
+    phase:Math.random()*Math.PI*2
+  }));
+
+  let sceneStart = Date.now();
+  let localSceneIdx = 0;
+  let subtitleAlpha = 0;
+  let subtitleDir = 1;
+  let t0 = Date.now();
+  let totalSoFar = 0;
+
+  function loop() {
+    if(!introRunning){ctx.clearRect(0,0,canvas.width,canvas.height);return;}
+    const now = Date.now();
+    const elapsed = now - t0;
+    const progress = Math.min(elapsed/INTRO_TOTAL,1);
+
+    // Update progress bar
+    document.getElementById('intro-progress-bar').style.width = (progress*100)+'%';
+
+    // Advance scene
+    const sceneTime = now - sceneStart;
+    if(sceneTime > introScenes[localSceneIdx].duration && localSceneIdx < introScenes.length-1) {
+      localSceneIdx++;
+      sceneStart = now;
+      subtitleAlpha=0;
+      subtitleDir=1;
+    }
+
+    // Fade subtitle
+    if(subtitleAlpha<1 && subtitleDir===1){ subtitleAlpha=Math.min(1,subtitleAlpha+.04); }
+    if(sceneTime > introScenes[localSceneIdx].duration-700){ subtitleDir=-1; subtitleAlpha=Math.max(0,subtitleAlpha-.04); }
+
+    document.getElementById('intro-subtitle').style.opacity = subtitleAlpha;
+    document.getElementById('intro-subtitle').textContent = introScenes[localSceneIdx].text;
+
+    // BG gradient
+    const bg = ctx.createRadialGradient(canvas.width/2,canvas.height/2,0,canvas.width/2,canvas.height/2,canvas.width*.7);
+    const hue1 = (elapsed*0.02)%360;
+    const hue2 = (hue1+120)%360;
+    bg.addColorStop(0,`hsla(${hue1},70%,8%,1)`);
+    bg.addColorStop(.5,`hsla(${hue2},80%,5%,1)`);
+    bg.addColorStop(1,'hsla(240,60%,3%,1)');
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Grid
+    ctx.strokeStyle=`rgba(0,245,255,0.04)`;
+    ctx.lineWidth=1;
+    for(let gx=0;gx<canvas.width;gx+=60){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,canvas.height);ctx.stroke();}
+    for(let gy=0;gy<canvas.height;gy+=60){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(canvas.width,gy);ctx.stroke();}
+
+    // Particles
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=canvas.width; if(p.x>canvas.width)p.x=0;
+      if(p.y<0)p.y=canvas.height; if(p.y>canvas.height)p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${p.hue},80%,70%,${p.alpha})`;
+      ctx.fill();
+    });
+
+    // Connection lines between nearby particles
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<120){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle=`rgba(0,245,255,${.08*(1-dist/120)})`;
+          ctx.lineWidth=.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Floating emojis
+    const t = elapsed/1000;
+    floaters.forEach(f=>{
+      f.x+=f.vx; f.y+=f.vy;
+      if(f.x<-50)f.x=canvas.width+50; if(f.x>canvas.width+50)f.x=-50;
+      if(f.y<-50)f.y=canvas.height+50; if(f.y>canvas.height+50)f.y=-50;
+      ctx.save();
+      ctx.globalAlpha=f.alpha*(.7+.3*Math.sin(t+f.phase));
+      ctx.font=f.size+'px serif';
+      ctx.fillText(f.emoji,f.x,f.y);
+      ctx.restore();
+    });
+
+    // Scanning line
+    const scanY = ((elapsed*0.1)%canvas.height);
+    const scanGrad = ctx.createLinearGradient(0,scanY-40,0,scanY+40);
+    scanGrad.addColorStop(0,'transparent');
+    scanGrad.addColorStop(.5,'rgba(0,245,255,0.07)');
+    scanGrad.addColorStop(1,'transparent');
+    ctx.fillStyle=scanGrad;
+    ctx.fillRect(0,scanY-40,canvas.width,80);
+
+    // Pulse rings at center
+    for(let r=0;r<3;r++){
+      const rSize = ((elapsed*0.08+r*80)%400);
+      ctx.beginPath();
+      ctx.arc(canvas.width/2,canvas.height/2,rSize,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(0,245,255,${Math.max(0,.3-rSize/400)})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+
+    if(progress>=1){
+      setTimeout(()=>skipIntro(),500);
+      return;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+function skipIntro(){
+  introRunning=false;
+  document.getElementById('intro-subtitle').style.display='none';
+  goToSlide(1);
+}
+
+// ============================================================
+// STARS
+// ============================================================
+function createStars(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*2+.5}px;height:${Math.random()*2+.5}px;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    c.appendChild(s);
+  }
+}
+
+// ============================================================
+// FLOATING ICONS SLIDE 1
+// ============================================================
+function createFloatingIcons(){
+  const c=document.getElementById('fi-container');
+  const icons=['❤️','💬','👍','📱','🌐','📸','🎮','💻','🔐','📰','🤝','🌍','⭐','🚀'];
+  icons.forEach((ic,i)=>{
+    const d=document.createElement('div');
+    d.className='fi';
+    d.textContent=ic;
+    d.style.cssText=`left:${5+i*6.5}%;--ft:${6+Math.random()*8}s;animation-delay:${Math.random()*6}s`;
+    c.appendChild(d);
+  });
+}
+
+// ============================================================
+// FOOTPRINT CANVAS
+// ============================================================
+function initFootprintCanvas(){
+  const canvas=document.getElementById('footprint-canvas');
+  if(!canvas)return;
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const trails=[];
+  let active=false;
+
+  function addFootprint(x,y){
+    trails.push({x,y,alpha:1,size:30+Math.random()*20,hue:200+Math.random()*100});
+    if(trails.length>50)trails.shift();
+  }
+
+  canvas.addEventListener('mousemove',e=>{
+    if(Math.random()>.5)addFootprint(e.clientX,e.clientY);
+  });
+
+  // Auto-generate footprints
+  let autoX=100,autoDir=1;
+  setInterval(()=>{
+    if(document.querySelector('#slide-7.active')){
+      autoX+=autoDir*30;
+      if(autoX>window.innerWidth-100||autoX<100)autoDir*=-1;
+      addFootprint(autoX,Math.random()*window.innerHeight*.7+window.innerHeight*.15);
+    }
+  },400);
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    trails.forEach(t=>{
+      t.alpha-=.008;
+      if(t.alpha>0){
+        ctx.beginPath();
+        ctx.arc(t.x,t.y,t.size/2,0,Math.PI*2);
+        ctx.fillStyle=`hsla(${t.hue},80%,60%,${t.alpha*.4})`;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(t.x,t.y,t.size/4,0,Math.PI*2);
+        ctx.fillStyle=`hsla(${t.hue},90%,80%,${t.alpha*.8})`;
+        ctx.fill();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ============================================================
+// QUIZ DATA
+// ============================================================
+const quizData = [
+  {
+    q:"What should you do before sharing news online?",
+    choices:["Share it immediately","Check if it's from a trusted source","Forward to all friends","Ignore it"],
+    correct:1,
+    explain:"Always verify the source before sharing news. Fake news spreads fast!"
+  },
+  {
+    q:"What is a 'digital footprint'?",
+    choices:["A special computer virus","Steps to set up a computer","The trail of data you leave online","Your computer password"],
+    correct:2,
+    explain:"Everything you do online — posts, searches, messages — creates a permanent digital footprint."
+  },
+  {
+    q:"Someone is being bullied online. What's the BEST thing to do?",
+    choices:["Do nothing, it's not your problem","Laugh along with others","Tell a trusted adult and report it","Bully them back"],
+    correct:2,
+    explain:"Report cyberbullying and tell a trusted adult. Standing up makes a real difference!"
+  },
+  {
+    q:"What information should NEVER be shared online with strangers?",
+    choices:["Your favourite colour","Your home address","Your favourite movie","Your school subject"],
+    correct:1,
+    explain:"Never share your home address, phone number, or personal location with strangers online."
+  }
+];
+
+let currentQ=0;
+let quizAnswered=false;
+
+function initQuiz(){
+  renderQuestion();
+}
+
+function renderQuestion(){
+  if(currentQ>=quizData.length){
+    document.getElementById('quiz-q-text').textContent="🎉 You've completed the quiz! Amazing job!";
+    document.getElementById('quiz-choices').innerHTML='';
+    document.getElementById('quiz-feedback').textContent='';
+    document.getElementById('next-q-btn').style.display='none';
+    return;
+  }
+  const q=quizData[currentQ];
+  quizAnswered=false;
+  document.getElementById('quiz-q-text').textContent=q.q;
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('next-q-btn').style.display='none';
+
+  const choicesEl=document.getElementById('quiz-choices');
+  choicesEl.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.choices.forEach((ch,i)=>{
+    const btn=document.createElement('div');
+    btn.className='quiz-choice';
+    btn.innerHTML=`<span class="quiz-choice-letter">${letters[i]}</span><span>${ch}</span>`;
+    btn.onclick=()=>answerQuiz(i,btn);
+    choicesEl.appendChild(btn);
+  });
+
+  // Progress dots
+  const prog=document.getElementById('quiz-progress');
+  prog.innerHTML='';
+  quizData.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='qp-dot'+(i<currentQ?' done':i===currentQ?' current':'');
+    prog.appendChild(d);
+  });
+}
+
+function answerQuiz(idx,btn){
+  if(quizAnswered)return;
+  quizAnswered=true;
+  const q=quizData[currentQ];
+  const allBtns=document.querySelectorAll('.quiz-choice');
+  allBtns.forEach((b,i)=>{
+    if(i===q.correct)b.classList.add('correct');
+    else if(i===idx&&idx!==q.correct)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('quiz-feedback');
+  if(idx===q.correct){
+    fb.style.color='#39ff14';
+    fb.textContent='✅ Correct! '+q.explain;
+  } else {
+    fb.style.color='#ff2d78';
+    fb.textContent='❌ Not quite. '+q.explain;
+  }
+  if(currentQ<quizData.length-1){
+    document.getElementById('next-q-btn').style.display='inline-block';
+  } else {
+    setTimeout(()=>{
+      currentQ++;
+      renderQuestion();
+    },2000);
+  }
+}
+
+function nextQuestion(){
+  currentQ++;
+  renderQuestion();
+}
+
+// ============================================================
+// PLEDGE
+// ============================================================
+function togglePledge(el){
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+  const total=document.querySelectorAll('.pledge-check').length;
+  const checked=document.querySelectorAll('.pledge-check.checked').length;
+  const res=document.getElementById('pledge-result');
+  if(checked===total){
+    res.textContent='🎉 You\'re officially a Digital Citizen! Keep these promises.';
+    res.style.color='#39ff14';
+  } else if(checked>0){
+    res.textContent=`${checked} of ${total} pledges made — keep going!`;
+    res.style.color='rgba(255,255,255,.6)';
+  } else {
+    res.textContent='';
+  }
+}
+
+// ============================================================
+// POLL
+// ============================================================
+function selectPoll(btn,group){
+  document.querySelectorAll(`.poll-btn`).forEach(b=>{
+    if(b.closest('#slide-'+currentSlide)) b.classList.remove('selected');
+  });
+  btn.classList.add('selected');
+}
+
+// ============================================================
+// SCENARIO
+// ============================================================
+function pickResp(btn,type){
+  document.querySelectorAll('.resp-opt').forEach(b=>b.classList.remove('selected-bad','selected-good'));
+  const fb=document.getElementById('resp-feedback');
+  if(type==='good'){
+    btn.classList.add('selected-good');
+    fb.style.color='#39ff14';
+    fb.textContent='✅ Great choice! Respectful disagreement is always the way to go.';
+  } else {
+    btn.classList.add('selected-bad');
+    fb.style.color='#ff2d78';
+    fb.textContent='❌ That would start a fight. Try a respectful response instead!';
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function buildDots(){
+  const dc=document.getElementById('dots');
+  dc.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i===currentSlide?' active':'');
+    d.onclick=()=>goToSlide(i);
+    dc.appendChild(d);
+  }
+}
+
+function goToSlide(n){
+  n=Math.max(0,Math.min(TOTAL-1,n));
+  const slides=document.querySelectorAll('.slide');
+  slides[currentSlide].classList.remove('active');
+  currentSlide=n;
+  slides[currentSlide].classList.add('active');
+  document.getElementById('slide-counter').textContent=currentSlide+' / '+(TOTAL-1);
+  updateDots();
+  updateNotes();
+  // Side effects
+  if(currentSlide===7) setTimeout(initFootprintCanvas,300);
+  if(currentSlide===11) initQuiz();
+}
+
+function updateDots(){
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===currentSlide));
+}
+
+function nextSlide(){ goToSlide(currentSlide+1); }
+function prevSlide(){ goToSlide(currentSlide-1); }
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='Space') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+});
+
+// ============================================================
+// NOTES
+// ============================================================
+let notesOpen=false;
+function toggleNotes(){
+  notesOpen=!notesOpen;
+  document.getElementById('notes-panel').classList.toggle('open',notesOpen);
+  document.getElementById('notes-toggle').textContent=notesOpen?'✕ Close Notes':'📝 Speaker Notes';
+  updateNotes();
+}
+function updateNotes(){
+  document.getElementById('notes-text').innerHTML=speakerNotes[currentSlide]||'No notes for this slide.';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load',()=>{
+  createStars();
+  createFloatingIcons();
+  buildDots();
+  updateNotes();
+
+  // Stagger agenda items
+  document.querySelectorAll('.agenda-item').forEach((item,i)=>{
+    item.style.animationDelay=(i*.1+.2)+'s';
+  });
+
+  // Start intro
+  setTimeout(runIntro,200);
+});
+
+window.addEventListener('resize',()=>{
+  const c=document.getElementById('intro-canvas');
+  if(c){c.width=window.innerWidth;c.height=window.innerHeight;}
+  const fc=document.getElementById('footprint-canvas');
+  if(fc){fc.width=window.innerWidth;fc.height=window.innerHeight;}
+});
+</script>
+</body>
+</html>
